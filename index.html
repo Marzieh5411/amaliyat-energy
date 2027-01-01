@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عملیات انرژی | مرضیه قادری</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:18px;font-family:Tahoma,Arial;
+background:linear-gradient(140deg,#10152f,#173e62);
+color:white;line-height:2
+}
+main{max-width:700px;margin:auto}
+.card{
+background:#ffffff12;border:1px solid #ffffff30;
+border-radius:20px;padding:20px;margin:15px 0
+}
+h1{color:#ffd166;font-size:28px}
+h2{color:#80eaff;font-size:21px}
+button{
+width:100%;padding:14px;margin:7px 0;
+border:0;border-radius:12px;
+background:#ffd166;color:#17233c;
+font-size:16px;font-weight:bold
+}
+.option{background:#ffffff20;color:white}
+.option:disabled{opacity:.6}
+#feedback{margin:15px 0;font-weight:bold}
+.small{font-size:13px;color:#c5d7eb}
+.hidden{display:none}
+.bar{height:10px;background:#ffffff30;border-radius:10px}
+#progress{height:10px;width:0;background:#ffd166;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<section class="card" id="intro">
+<div class="small">بازی آموزشی فیزیک دهم | فصل سوم</div>
+<h1>⚡ عملیات انرژی</h1>
+<h2>مأموریت نجات نیروگاه شهر</h2>
+<p>نیروگاه شهر خاموش شده است! سه مأموریت علمی پیش روی توست. با حل چالش‌های فیزیکی، انرژی را به شهر بازگردان!</p>
+<p><b>طراح و دبیر علمی: مرضیه قادری</b><br>
+دبیر فیزیک منطقه ملارد<br>دی ماه ۱۴۰۵</p>
+<button onclick="start()">شروع مأموریت 🚀</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="card">
+<b id="stage"></b>
+<p>امتیاز: <span id="score">۰</span></p>
+<div class="bar"><div id="progress"></div></div>
+</div>
+<div class="card">
+<h2 id="title"></h2>
+<p id="story"></p>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="next" class="hidden" onclick="advance()">ادامه ←</button>
+</div>
+</section>
+
+<section id="end" class="card hidden">
+<h1>🏆 آفرین! شهر نجات پیدا کرد.</h1>
+<p>تو با دانش فیزیک، نیروگاه را دوباره فعال کردی.</p>
+<h2>امتیاز نهایی: <span id="final"></span> از ۹۰</h2>
+<button onclick="location.reload()">شروع دوباره</button>
+</section>
+</main>
+
+<script>
+const levels=[
+{
+name:"مرحله اول: واگن معدن",
+title:"🔧 کار و انرژی جنبشی",
+story:"واگن معدن متوقف شده است. برای حرکت آن باید چالش‌های این مرحله را حل کنی.",
+qs:[
+["نیروی ۱۰ نیوتونی، جسمی را در راستای خود ۳ متر جابه‌جا می‌کند. کار نیرو چقدر است؟",["۱۳ ژول","۳۰ ژول","۳ ژول","۷ ژول"],1,"W=Fd=10×3=30 ژول."],
+["اگر نیرو بر جابه‌جایی عمود باشد، کار آن نیرو چقدر است؟",["صفر","مثبت","منفی","بی‌نهایت"],0,"چون cos 90 درجه برابر صفر است، کار نیرو صفر می‌شود."],
+["انرژی جنبشی جسم به چه عواملی بستگی دارد؟",["جرم و تندی","ارتفاع و زمان","فشار و حجم","دما و زمان"],0,"انرژی جنبشی از رابطه K=½mv² به دست می‌آید."]
+]},
+{
+name:"مرحله دوم: سکوی پرتاب",
+title:"🚀 انرژی پتانسیل گرانشی",
+story:"محموله باید به ارتفاع مناسبی برسد تا سکوی پرتاب فعال شود.",
+qs:[
+["جرم جسم ۲ کیلوگرم و ارتفاع آن ۵ متر است. با g=10 انرژی پتانسیل چقدر است؟",["۱۰ ژول","۵۰ ژول","۱۰۰ ژول","۲۰۰ ژول"],2,"U=mgh=2×10×5=100 ژول."],
+["اگر ارتفاع جسم دو برابر شود و جرم ثابت بماند، انرژی پتانسیل چه می‌شود؟",["نصف","دو برابر","چهار برابر","ثابت"],1,"انرژی پتانسیل گرانشی با ارتفاع متناسب است."],
+["سطح مرجع در محاسبه انرژی پتانسیل چه نقشی دارد؟",["تعیین مبدأ ارتفاع","تعیین جرم","تعیین زمان","تعیین سرعت"],0,"ارتفاع نسبت به سطح مرجع سنجیده می‌شود."]
+]},
+{
+name:"مرحله سوم: توربین نهایی",
+title:"⚙️ انرژی مکانیکی",
+story:"توربین نهایی منتظر پاسخ‌های علمی توست. با تحلیل تبدیل انرژی، نیروگاه را روشن کن!",
+qs:[
+["انرژی مکانیکی از مجموع کدام انرژی‌ها تشکیل می‌شود؟",["جنبشی و پتانسیل","گرمایی و شیمیایی","نورانی و صوتی","فقط جنبشی"],0,"انرژی مکانیکی برابر مجموع انرژی جنبشی و پتانسیل است."],
+["توپی بدون مقاومت هوا سقوط می‌کند. چه تبدیلی رخ می‌دهد؟",["پتانسیل به جنبشی","جنبشی به پتانسیل","انرژی از بین می‌رود","جرم افزایش می‌یابد"],0,"با کاهش انرژی پتانسیل، انرژی جنبشی افزایش می‌یابد."],
+["اگر اصطکاک کار انجام دهد، کدام عبارت درست است؟",["انرژی مکانیکی همیشه ثابت است","انرژی مکانیکی ممکن است تغییر کند","جرم جسم تغییر می‌کند","گرانش صفر می‌شود"],1,"اصطکاک می‌تواند انرژی مکانیکی را به شکل‌های دیگر انرژی تبدیل کند."]
+]}
+];
+
+let level=0,index=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+
+function start(){
+$("intro").classList.add("hidden");
+$("game").classList.remove("hidden");
+show();
+}
+function show(){
+locked=false;
+let L=levels[level],q=L.qs[index];
+$("stage").textContent=L.name;
+$("title").textContent=L.title;
+$("story").textContent=L.story;
+$("question").textContent="چالش "+(index+1)+" از ۳: "+q[0];
+$("feedback").textContent="";
+$("next").classList.add("hidden");
+$("progress").style.width=((level*3+index)/9*100)+"%";
+$("answers").innerHTML="";
+q[1].forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=a;
+b.onclick=()=>answer(i);
+$("answers").appendChild(b);
+});
+}
+function answer(i){
+if(locked)return;
+locked=true;
+let q=levels[level].qs[index];
+document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+if(i===q[2]){
+score+=10;
+$("score").textContent=score;
+$("feedback").style.color="#8ff0b0";
+$("feedback").textContent="✅ پاسخ درست! "+q[3];
+}else{
+$("feedback").style.color="#ffd166";
+$("feedback").textContent="❌ پاسخ درست: "+q[1][q[2]]+". "+q[3];
+}
+$("next").classList.remove("hidden");
+}
+function advance(){
+index++;
+if(index===3){
+level++;index=0;
+if(level===3){
+$("game").classList.add("hidden");
+$("end").classList.remove("hidden");
+$("final").textContent=score;
+$("progress").style.width="100%";
+return;
+}
+alert("🎉 مرحله بعد باز شد!");
+}
+show();
+}
+</script>
+</body>
+</html>
